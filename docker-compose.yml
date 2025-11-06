@@ -1,0 +1,32 @@
+version: "2"
+services:
+  forward-proxy:
+    image: envoyproxy/envoy:v1.36.2
+    entrypoint: /usr/local/bin/envoy
+    command:
+      - -c
+      - /conf/config.yaml
+      - --log-level
+      - info
+      - --service-cluster
+      - envoy
+      - --service-node
+      - envoy
+    container_name: forward-proxy
+    expose:
+      - "10000"
+    networks:
+      envoy-forward-proxy:
+        ipv4_address: 172.19.0.10
+    restart: always
+    volumes:
+      - ./forward-proxy.yaml:/conf/config.yaml
+
+
+networks:
+  envoy-forward-proxy:
+    driver: bridge
+    ipam:
+     config:
+       - subnet: 172.19.0.0/16
+         gateway: 172.19.0.1
